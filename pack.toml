@@ -1,0 +1,10 @@
+[custom.all.idris-errors]
+type = "local"
+path = "."
+ipkg = "idris-errors.ipkg"
+test = "test/test.ipkg"
+
+[custom.all.idris-errors-test]
+type = "local"
+path = "test"
+ipkg = "test.ipkg"
