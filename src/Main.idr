@@ -1,8 +1,12 @@
 module Main
 
 import Control.Monad.Error.Interface
+import Profile
 import System.File
 
+%default total
+
+-- https://www.baeldung.com/java-exceptions-performance
 throwAndCatchException : MonadError () m => Nat -> (() -> m ()) -> m Nat
 throwAndCatchException 0 _ = pure 0
 throwAndCatchException (S n) blackhole = do
@@ -31,13 +35,12 @@ MonadError e (DoubleCont r e) where
 LIMIT : Nat
 LIMIT = 10000000
 
+bench : Benchmark Void
+bench = Group "error monads" [
+  Single "either monad" (singlePure (\_ => Right $ throwAndCatchException {m = Either ()} LIMIT pure)),
+  Single "double-barrelled cont monad" (singlePure (\_ => Right $ runDC (throwAndCatchException {m = DoubleCont _ ()} LIMIT pure) Left Right))
+]
+
 main : IO ()
 main = do
-  putStrLn "either monad"
-  fflush stdin
-  either pure printLn (throwAndCatchException {m = Either ()} LIMIT pure)
-  putStrLn "either monad end"
-  putStrLn "double-barrelled cont monad"
-  fflush stdin
-  runDC (throwAndCatchException {m = DoubleCont _ ()} LIMIT pure) pure printLn
-  putStrLn "double-barrelled cont monad end"
+  runDefault (const True) Table show bench
