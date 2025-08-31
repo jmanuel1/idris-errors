@@ -7,6 +7,7 @@ import System.File
 %default total
 
 -- https://www.baeldung.com/java-exceptions-performance
+%spec monadError, m
 throwAndCatchException, throwFromDeepStack, catchFromDeepStack : {auto monadError : MonadError () m} -> Nat -> (() -> m ()) -> m Nat
 throwAndCatchException 0 _ = pure 0
 throwAndCatchException (S n) blackhole = do
